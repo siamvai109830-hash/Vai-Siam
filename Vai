@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Earning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background: #0b1221;
+            color: white;
+            padding-bottom: 70px; /* Space for fixed nav */
+        }
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 12px 15px; 
+            background: #141b2d; 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .nav { 
+            display: flex; 
+            justify-content: space-around; 
+            background: #1e2740; 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            z-index: 10;
+        }
+        .nav-item { 
+            padding: 12px; 
+            cursor: pointer; 
+            text-align: center;
+            flex-grow: 1;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+        .nav-item.active { 
+            background: #273250; 
+            color: #3b82f6; /* Accent color for active state */
+        }
+        .page { 
+            display: none; 
+            padding: 15px; 
+        }
+        .page.active { 
+            display: block; 
+        }
+        button { 
+            padding: 12px 15px; 
+            margin: 5px 0; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 8px; 
+            background: #3b4a66; 
+            color: white; 
+            transition: background 0.2s, transform 0.1s;
+            font-weight: 600;
+        }
+        button:hover:not(:disabled) {
+            background: #4a5c80;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        button:disabled { 
+            background: #555; 
+            cursor: not-allowed; 
+        }
+        #ad-progress-bar { 
+            height: 10px; 
+            background: #4caf50; 
+            width: 0%; 
+            border-radius: 5px; 
+            margin-top: 5px; 
+            transition: width 0.5s;
+        }
+        img { 
+            border-radius: 50%; 
+        }
+        input, select, textarea { 
+            padding: 10px; 
+            border-radius: 5px; 
+            border: 1px solid #475569;
+            margin: 5px 0; 
+            width: 100%;
+            background-color: #1e293b;
+            color: white;
+            box-sizing: border-box;
+        }
+        
+        /* Custom Modal Styling */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1e293b;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 300px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="flex items-center space-x-3">
+        <img id="header-profile-pic" src="https://via.placeholder.com/40/3b82f6/ffffff?text=U" width="40" height="40" alt="Profile Picture">
+        <span id="header-user-name" class="font-semibold">Loading...</span>
+    </div>
+    <div id="loading-indicator" class="text-blue-400 text-sm">
+        <!-- Will show a checkmark or loading text -->
+    </div>
+</header>
+
+<div class="nav">
+    <div class="nav-item active" data-page="home-page">🏠 হোম</div>
+    <div class="nav-item" data-page="earn-page">🎁 আর্ন</div>
+    <div class="nav-item" data-page="withdraw-page">💸 উইথড্র</div>
+    <div class="nav-item" data-page="profile-page">👤 প্রোফাইল</div>
+</div>
+
+<div class="max-w-md mx-auto">
+    <div id="home-page" class="page active bg-[#141b2d] rounded-xl my-4 p-4 shadow-lg">
+        <h2 class="text-xl font-bold mb-3 text-yellow-400">বর্তমান ব্যালান্স</h2>
+        <p class="text-4xl font-extrabold mb-4"><span id="current-balance">৳0.00</span></p>
+        <div class="space-y-2 text-sm text-gray-300">
+            <p>মোট আর্নিং: <span id="total-earnings" class="font-bold text-green-400">৳0.00</span></p>
+            <p>দেখা অ্যাড: <span id="ads-watched" class="font-bold">0</span></p>
+            <p>মোট রেফারেল: <span id="total-referrals" class="font-bold">0</span></p>
+        </div>
+        <button id="start-earning-btn" class="w-full mt-4 bg-blue-600 hover:bg-blue-700">আর্ন শুরু করুন</button>
+    </div>
+
+    <div id="earn-page" class="page bg-[#141b2d] rounded-xl my-4 p-4 shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">দৈনিক বিজ্ঞাপন</h2>
+        <div class="bg-gray-800 p-3 rounded-lg mb-4">
+            <p id="ad-progress-text" class="text-sm font-semibold mb-1 text-gray-300">Completed: 0 / 50</p>
+            <div class="bg-gray-700 rounded-full">
+                <div id="ad-progress-bar"></div>
+            </div>
+            <p class="text-xs text-green-400 mt-2">প্রতি বিজ্ঞাপনে ৳0.02</p>
+        </div>
+        
+        <button id="watch-ad-btn" class="w-full bg-green-600 hover:bg-green-700 flex items-center justify-center space-x-2">
+            <span class="material-icons">play_circle_filled</span>
+            <span>বিজ্ঞাপন দেখুন এবং উপার্জন করুন</span>
+        </button>
+    </div>
+
+    <div id="withdraw-page" class="page bg-[#141b2d] rounded-xl my-4 p-4 shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">উত্তোলন অনুরোধ</h2>
+        <p class="mb-4 text-lg text-gray-300">আপনার ব্যালান্স: <span id="withdraw-balance-display" class="font-bold text-yellow-400">৳0.00</span></p>
+        
+        <div class="bg-gray-800 p-4 rounded-xl space-y-4">
+            <p class="text-sm text-gray-400 mb-2">ন্যূনতম উত্তোলন: ৳<span id="minWithdrawal">1000.00</span></p>
+            
+            <div>
+                <label for="withdrawalMethod" class="block text-sm font-medium text-gray-300 mb-1">উত্তোলন মাধ্যম:</label>
+                <select id="withdrawalMethod" onchange="updateAccountPlaceholder()">
+                    <option value="Bkash">বিকাশ (Bkash)</option>
+                    <option value="Nagad">নগদ (Nagad)</option>
+                    <option value="Binance">বাইন্যান্স (Binance ID)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="withdrawalAccount" class="block text-sm font-medium text-gray-300 mb-1">অ্যাকাউন্ট/মোবাইল নাম্বার:</label>
+                <input type="text" id="withdrawalAccount" placeholder="বিকাশ মোবাইল নাম্বার দিন (যেমন: 01xxxxxxxxx)" required>
+            </div>
+            
+            <button onclick="checkWithdrawal()" id="submit-withdraw-btn" class="w-full bg-red-600 hover:bg-red-700">উত্তোলন করুন</button>
+        </div>
+    </div>
+
+    <div id="profile-page" class="page bg-[#141b2d] rounded-xl my-4 p-4 shadow-lg text-center">
+        <img id="profile-page-pic" src="https://via.placeholder.com/80/3b82f6/ffffff?text=U" width="80" height="80" class="mx-auto mb-3" alt="Profile Picture">
+        <h3 id="profile-user-name" class="text-2xl font-bold">User</h3>
+        <p id="profile-user-username" class="text-sm text-gray-400 mb-4">No username</p>
+
+        <div class="space-y-3 bg-gray-800 p-4 rounded-xl text-left">
+            <p class="text-lg font-semibold border-b border-gray-700 pb-2 mb-2 text-blue-300">ইউজার স্ট্যাটাস</p>
+            <p>বর্তমান ব্যালান্স: <span id="profile-balance" class="font-bold text-yellow-400">৳0.00</span></p>
+            <p>মোট আর্নিং: <span id="profile-earnings" class="font-bold text-green-400">৳0.00</span></p>
+            <p>দেখা অ্যাড: <span id="profile-ads-watched" class="font-bold">0</span></p>
+            <p>মোট রেফারেল: <span id="profile-referrals" class="font-bold">0</span></p>
+            <p class="break-all text-xs text-gray-500 pt-2">ইউজার আইডি: <span id="userIdDisplay" class="font-mono"></span></p>
+        </div>
+        
+        <div class="mt-4 bg-gray-800 p-4 rounded-xl">
+             <p class="text-sm font-medium text-gray-300 mb-2">রেফারেল লিংক:</p>
+             <div class="flex items-center mt-1">
+                <input type="text" id="referral-link-input" readonly class="flex-grow bg-gray-700 border-gray-600 text-sm p-2 rounded-l-lg break-all" />
+                <button onclick="copyToClipboard('referral-link-input')" class="bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-3 rounded-r-lg text-sm">কপি</button>
+            </div>
+        </div>
+
+        <div class="mt-6 bg-blue-900/20 p-4 rounded-xl shadow-inner">
+            <h4 class="text-lg font-bold mb-3 text-blue-300 flex items-center">
+                ✨ রেফারেল মেসেজ জেনারেটর
+            </h4>
+            <p class="text-xs text-gray-400 mb-3">আপনার রেফারেল বাড়াতে এআই দিয়ে মেসেজ তৈরি করুন।</p>
+            
+            <div>
+                <label for="sharePlatform" class="block text-sm font-medium text-gray-300 mb-1">শেয়ারিং প্ল্যাটফর্ম:</label>
+                <select id="sharePlatform">
+                    <option value="telegram">টেলিগ্রাম গ্রুপ/চ্যানেল</option>
+                    <option value="facebook">ফেসবুক পোস্ট/স্ট্যাটাস</option>
+                    <option value="whatsapp">হোয়াটসঅ্যাপ পার্সোনাল চ্যাট</option>
+                </select>
+            </div>
+
+            <button id="generate-referral-btn" onclick="generateReferralStrategy()" class="w-full mt-3 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-900 flex items-center justify-center space-x-2">
+                <span class="material-icons text-sm">auto_fix_high</span>
+                <span>মেসেজ তৈরি করুন</span>
+            </button>
+
+            <div id="loading-gemini" class="text-center text-sm text-purple-400 mt-2 hidden">
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-400 mx-auto"></div>
+            </div>
+
+            <textarea id="generated-message" rows="5" placeholder="তৈরি করা মেসেজ এখানে দেখা যাবে..." class="mt-3 text-sm" readonly></textarea>
+            <button id="copy-generated-btn" onclick="copyGeneratedMessage()" class="w-full bg-gray-600 hover:bg-gray-700 text-sm hidden">কপি করুন</button>
+        </div>
+
+    </div>
+</div>
+
+<div id="custom-modal" class="modal">
+    <div id="modal-content" class="modal-content">
+        <h3 id="modal-title" class="text-xl font-bold mb-3 text-white"></h3>
+        <p id="modal-message" class="mb-5 text-gray-300"></p>
+        <div id="modal-actions" class="flex justify-center space-x-4">
+            <button id="modal-cancel" class="modal-btn bg-gray-500 hover:bg-gray-600 text-white hidden">বাতিল</button>
+            <button id="modal-ok" class="modal-btn bg-blue-600 hover:bg-blue-700 text-white">ঠিক আছে</button>
+        </div>
+    </div>
+</div>
+
+<script src='//libtl.com/sdk.js' data-zone='9936527' data-sdk='show_9936527' defer></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Gemini API Configuration ---
+    const GEMINI_API_KEY = ""; // Your actual Gemini API key should go here
+    const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+    // ------------------------------------
+
+    // Global Firebase Variables (Mandatory Canvas Setup)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'siam-vai-7818d'; 
+    
+    // Fallback hardcoded config if environment variables are not present.
+    const hardcodedConfig = {
+        apiKey: "AIzaSyA1xfDV6Jj28YmQlmpcrRAvn_o5Jri0-Kg",
+        authDomain: "siam-vai-7818d.firebaseapp.com",
+        projectId: "siam-vai-7818d",
+        storageBucket: "siam-vai-7818d.firebasestorage.app",
+        messagingSenderId: "651557083769",
+        appId: "1:651557083769:web:bb7459ed7db04b464312a8",
+        measurementId: "G-SPCWNYK158"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined' 
+        ? JSON.parse(__firebase_config) 
+        : hardcodedConfig;
+        
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // --- App Constants ---
+    const DAILY_ADS_LIMIT = 50;
+    const AD_REWARD = 0.02;
+    const MIN_WITHDRAWAL = 1000.00; 
+    const REF_REWARD = 10.00;
+    const USER_DOC_ID = 'data';
+    
+    // --- SECURE WITHDRAWAL ENDPOINT ---
+    // !!! IMPORTANT: ক্লায়েন্ট-সাইড থেকে Telegram Bot Token মুছে ফেলা হয়েছে।
+    // আপনার এডমিন নোটিফিকেশনের জন্য এই URL-এ Cloud Function বা অন্য ব্যাকএন্ড ব্যবহার করতে হবে।
+    const WITHDRAW_API_ENDPOINT = 'YOUR_SECURE_CLOUD_FUNCTION_URL';
+    // ------------------------------------
+
+    // State and References
+    let db, auth;
+    let currentUserId = null;
+    let userProfileRef = null;
+    let userData = null;
+    let isAuthReady = false;
+    let tg = window.Telegram?.WebApp; // Use optional chaining for safety
+
+    // --- Utility Functions ---
+
+    // Generate referral code using Telegram User ID
+    function generateReferralCode(length = 6) {
+        if (tg?.initDataUnsafe?.user?.id) {
+            return tg.initDataUnsafe.user.id.toString();
+        }
+        
+        // Fallback (Less secure, but necessary for non-TMA testing)
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+        for (let i = 0; i < length; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+    }
+
+    // Get the Firestore Document Reference
+    function getProfileRef(userId) {
+        return doc(db, 'artifacts', appId, 'users', userId, 'profile', USER_DOC_ID);
+    }
+    
+    // Get the Firestore Document Reference for a referrer
+    function getReferrerRef(referrerId) {
+        return doc(db, 'artifacts', appId, 'users', referrerId, 'profile', USER_DOC_ID);
+    }
+    
+    // Copy to clipboard function
+    function copyToClipboard(elementId) {
+        const copyText = document.getElementById(elementId);
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        
+        try {
+            document.execCommand('copy');
+            showModal("কপি সফল!", "রেফারেল লিংকটি কপি করা হয়েছে।", false, false);
+        } catch (err) {
+            console.error('Copy failed: ', err);
+            showModal("কপি ব্যর্থ!", "দুঃখিত, স্বয়ংক্রিয় কপি সম্ভব হয়নি। ম্যানুয়ালি কপি করুন।", false, false);
+        }
+    }
+    window.copyToClipboard = copyToClipboard; 
+
+    // Copy generated message
+    function copyGeneratedMessage() {
+        const textarea = document.getElementById('generated-message');
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+            document.execCommand('copy');
+            showModal("কপি সফল!", "তৈরি করা মেসেজটি কপি করা হয়েছে।", false, false);
+        } catch (err) {
+            console.error('Copy failed: ', err);
+        }
+    }
+    window.copyGeneratedMessage = copyGeneratedMessage;
+
+
+    // --- Modal Logic (Replaces alert/tg.showAlert) ---
+    function showModal(title, message, isPrompt = false, isConfirm = false) {
+        return new Promise(resolve => {
+            const modal = document.getElementById('custom-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalOk = document.getElementById('modal-ok');
+            const modalCancel = document.getElementById('modal-cancel');
+
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            
+            modalCancel.classList.add('hidden');
+            
+            if (isConfirm) {
+                modalCancel.classList.remove('hidden');
+            }
+
+            modalOk.onclick = () => {
+                modal.style.display = 'none';
+                resolve(true); 
+            };
+
+            modalCancel.onclick = () => {
+                modal.style.display = 'none';
+                resolve(false); 
+            };
+            
+            modal.style.display = 'flex';
+            setTimeout(() => modalOk.focus(), 100);
+        });
+    }
+
+    // --- View Switching Logic ---
+    function showPage(targetPageId) {
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
+        
+        navItems.forEach(nav => nav.classList.remove('active'));
+        pages.forEach(page => page.classList.remove('active'));
+        
+        const activeNavItem = document.querySelector(`[data-page="${targetPageId}"]`);
+        if (activeNavItem) activeNavItem.classList.add('active');
+        
+        const activePage = document.getElementById(targetPageId);
+        if (activePage) activePage.classList.add('active');
+        
+        if (targetPageId === 'withdraw-page') {
+             updateAccountPlaceholder();
+        }
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => showPage(item.getAttribute('data-page')));
+    });
+
+    document.getElementById('start-earning-btn')?.addEventListener('click', () => showPage('earn-page'));
+
+    // --- UI Rendering ---
+
+    function updateProfilePicture(url, elementId) {
+        const imgElement = document.getElementById(elementId);
+        if (imgElement) {
+            imgElement.src = url || `https://via.placeholder.com/${imgElement.width}/${imgElement.width}x${imgElement.height}/3b82f6/ffffff?text=U`;
+        }
+    }
+
+    function renderUI() {
+        if (!userData) return;
+
+        const earnings = userData.balance || 0;
+        const adsWatched = userData.ads_watched || 0;
+        const referrals = userData.total_referrals || 0;
+        const formattedEarnings = earnings.toFixed(2);
+        
+        document.getElementById("userIdDisplay").textContent = currentUserId;
+
+        // User Data Display
+        let fullName = 'User';
+        let username = 'No username';
+        let photoUrl = '';
+        
+        if (tg?.initDataUnsafe?.user) {
+            const user = tg.initDataUnsafe.user;
+            fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'User';
+            username = user.username ? `@${user.username}` : 'No username';
+            photoUrl = user.photo_url;
+        }
+
+        document.getElementById('header-user-name').textContent = fullName;
+        document.getElementById('profile-user-name').textContent = fullName;
+        document.getElementById('profile-user-username').textContent = username;
+
+        updateProfilePicture(photoUrl, 'header-profile-pic');
+        updateProfilePicture(photoUrl, 'profile-page-pic');
+        
+        // Home/Withdraw/Profile Balance Display
+        document.getElementById('current-balance').textContent = `৳${formattedEarnings}`;
+        document.getElementById('withdraw-balance-display').textContent = `৳${formattedEarnings}`;
+        document.getElementById('profile-balance').textContent = `৳${formattedEarnings}`;
+
+        // Home Page Stats
+        document.getElementById('total-earnings').textContent = `৳${(userData.total_earnings || 0).toFixed(2)}`;
+        document.getElementById('ads-watched').textContent = adsWatched;
+        document.getElementById('total-referrals').textContent = referrals;
+
+        // Profile Page Stats
+        document.getElementById('profile-earnings').textContent = `৳${(userData.total_earnings || 0).toFixed(2)}`;
+        document.getElementById('profile-ads-watched').textContent = adsWatched;
+        document.getElementById('profile-referrals').textContent = referrals;
+
+        // Earn Page Progress
+        const progressPercent = (adsWatched / DAILY_ADS_LIMIT) * 100;
+        document.getElementById('ad-progress-text').textContent = `Completed: ${adsWatched} / ${DAILY_ADS_LIMIT}`;
+        document.getElementById('ad-progress-bar').style.width = `${Math.min(100, progressPercent)}%`;
+
+        const watchAdBtn = document.getElementById('watch-ad-btn');
+        if (adsWatched >= DAILY_ADS_LIMIT) {
+            watchAdBtn.disabled = true;
+            watchAdBtn.textContent = 'দৈনিক সীমা শেষ';
+        } else {
+            watchAdBtn.disabled = false;
+            watchAdBtn.innerHTML = '<span class="material-icons">play_circle_filled</span><span>বিজ্ঞাপন দেখুন এবং উপার্জন করুন</span>';
+        }
+        
+        // Withdrawal Info
+        document.getElementById('minWithdrawal').textContent = MIN_WITHDRAWAL.toFixed(2);
+        
+        // Referral Link
+        const referralCode = userData.ref_code || currentUserId; // Use ref_code if available, otherwise User ID
+        // Note: Using a placeholder bot link as the actual bot username is unknown
+        const referralLink = `${tg?.initDataUnsafe?.start_param ? tg.initDataUnsafe.start_param.split('=')[0] : 'https://t.me/your_bot_username?start='}${referralCode}`;
+        document.getElementById('referral-link-input').value = referralLink;
+
+        // Check if loading spinner should be hidden
+        const loadingIndicator = document.getElementById('loading-indicator');
+        if (loadingIndicator && isAuthReady) {
+            loadingIndicator.textContent = '✅';
+        }
+    }
+
+    // --- Ad Watching Logic ---
+    async function watchAd() {
+        if (userData.ads_watched >= DAILY_ADS_LIMIT) {
+            await showModal("দৈনিক সীমা", "আজকের জন্য আপনার বিজ্ঞাপন দেখার সীমা শেষ। আগামীকাল আবার চেষ্টা করুন।", false, false);
+            return;
+        }
+
+        const watchAdBtn = document.getElementById('watch-ad-btn');
+        watchAdBtn.disabled = true;
+        watchAdBtn.textContent = 'অ্যাড লোড হচ্ছে...';
+        
+        // Simulate ad display (replace with real ad network logic later)
+        await new Promise(resolve => setTimeout(resolve, 3000)); 
+
+        try {
+            await runTransaction(db, async (transaction) => {
+                const docRef = userProfileRef;
+                const docSnap = await transaction.get(docRef);
+
+                if (!docSnap.exists()) {
+                    throw "ব্যবহারকারীর ডেটা পাওয়া যায়নি!";
+                }
+
+                const currentData = docSnap.data();
+                const currentAdsWatched = currentData.ads_watched || 0;
+                
+                if (currentAdsWatched >= DAILY_ADS_LIMIT) {
+                    throw "Daily limit exceeded during transaction.";
+                }
+
+                const newAdsWatched = currentAdsWatched + 1;
+                const newBalance = (currentData.balance || 0) + AD_REWARD;
+                const newTotalEarnings = (currentData.total_earnings || 0) + AD_REWARD;
+
+                transaction.update(docRef, {
+                    ads_watched: newAdsWatched,
+                    balance: newBalance,
+                    total_earnings: newTotalEarnings,
+                    last_ad_watch: new Date().toISOString()
+                });
+            });
+
+            await showModal("সফল!", `৳${AD_REWARD.toFixed(2)} আপনার ব্যালেন্সে যোগ হয়েছে।`, false, false);
+            // UI will update via the onSnapshot listener
+
+        } catch (e) {
+            console.error("Ad watch transaction failed:", e);
+            await showModal("ত্রুটি", "বিজ্ঞাপন দেখার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।", false, false);
+        } finally {
+            watchAdBtn.disabled = false;
+            if (userData.ads_watched + 1 < DAILY_ADS_LIMIT) {
+                 watchAdBtn.innerHTML = '<span class="material-icons">play_circle_filled</span><span>বিজ্ঞাপন দেখুন এবং উপার্জন করুন</span>';
+            } else {
+                 watchAdBtn.textContent = 'দৈনিক সীমা শেষ';
+            }
+        }
+    }
+
+    document.getElementById('watch-ad-btn')?.addEventListener('click', watchAd);
+
+    // --- Withdrawal Logic (Using Secure Endpoint and Transaction) ---
+
+    // Function to send withdrawal request to a secure server (Cloud Function)
+    const sendWithdrawalRequest = async (details) => {
+        // This is where you would call your secure backend API
+        if (WITHDRAW_API_ENDPOINT === 'YOUR_SECURE_CLOUD_FUNCTION_URL') {
+            // SIMULATION for a successful server response
+            console.log("SIMULATION: Withdrawal request sent to secure server:", details);
+            return { success: true }; 
+        }
+
+        try {
+            const response = await fetch(WITHDRAW_API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(details)
+            });
+
+            if (!response.ok) {
+                throw new Error('Server responded with an error');
+            }
+            
+            return await response.json(); 
+
+        } catch (error) {
+            console.error("Withdrawal API call failed:", error);
+            return { success: false, message: "সার্ভারে অনুরোধ পাঠানো যায়নি। পরে চেষ্টা করুন।" };
+        }
+    };
+    
+    // Main Withdrawal Function with Firebase Transaction
+    async function checkWithdrawal() {
+        if (!userData || !currentUserId) {
+            await showModal("ত্রুটি", "ব্যবহারকারীর সেশন পাওয়া যায়নি।", false, false);
+            return;
+        }
+
+        const amount = MIN_WITHDRAWAL; 
+        const account = document.getElementById('withdrawalAccount').value.trim();
+        const method = document.getElementById('withdrawalMethod').value;
+        const submitBtn = document.getElementById('submit-withdraw-btn');
+
+        if (userData.balance < MIN_WITHDRAWAL) {
+            await showModal("ব্যালান্স কম", `আপনার ব্যালান্স ৳${MIN_WITHDRAWAL.toFixed(2)} এর কম। উত্তোলন করতে পারবেন না।`, false, false);
+            return;
+        }
+
+        if (!account) {
+            await showModal("ফিল্ড খালি", "অ্যাকাউন্ট/মোবাইল নাম্বার দিন।", false, false);
+            return;
+        }
+
+        const confirmed = await showModal("উত্তোলন নিশ্চিত করুন", `আপনি ${method} মাধ্যমে ৳${amount.toFixed(2)} উত্তোলন করতে চান?`, false, true);
+
+        if (!confirmed) return;
+        
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'প্রসেসিং...';
+
+        try {
+            // --- FIREBASE TRANSACTION (Ensures atomic balance update) ---
+            const result = await runTransaction(db, async (transaction) => {
+                const docRef = userProfileRef;
+                const docSnap = await transaction.get(docRef);
+
+                if (!docSnap.exists()) {
+                    throw "ব্যবহারকারীর ডেটা পাওয়া যায়নি!";
+                }
+
+                const currentBalance = docSnap.data().balance || 0;
+
+                if (currentBalance < MIN_WITHDRAWAL) {
+                    throw "অপর্যাপ্ত ব্যালান্স।"; 
+                }
+
+                // Balance deduction
+                const newBalance = currentBalance - MIN_WITHDRAWAL;
+
+                // Update Firestore
+                transaction.update(docRef, { 
+                    balance: newBalance,
+                    last_withdrawal: new Date().toISOString(),
+                    total_withdrawn: (docSnap.data().total_withdrawn || 0) + MIN_WITHDRAWAL
+                });
+
+                return {
+                    userId: currentUserId,
+                    amount: MIN_WITHDRAWAL.toFixed(2),
+                    method: method,
+                    account: account,
+                    username: document.getElementById('header-user-name').textContent
+                };
+            });
+            // --- END TRANSACTION ---
+
+            // Call Secure Server to notify Admin (Telegram/Email/etc.)
+            const apiResult = await sendWithdrawalRequest(result);
+
+            if (apiResult.success) {
+                await showModal("সফল!", "আপনার উত্তোলন অনুরোধ সফলভাবে জমা হয়েছে। ৪৮ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন।", false, false);
+            } else {
+                // If API call fails, we assume the transaction succeeded but admin notification failed.
+                await showModal("ব্যর্থতা", `অনুরোধ জমা হয়েছে, কিন্তু সার্ভারে ত্রুটি: ${apiResult.message || 'অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।'}`, false, false);
+            }
+
+        } catch (e) {
+            console.error("Transaction failed: ", e);
+            let errorMessage = "উত্তোলন ব্যর্থ হয়েছে।";
+            if (typeof e === 'string' && e.includes('অপর্যাপ্ত')) {
+                errorMessage = "অপর্যাপ্ত ব্যালান্স।";
+            }
+            await showModal("ত্রুটি", errorMessage, false, false);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'উত্তোলন করুন';
+        }
+    }
+    window.checkWithdrawal = checkWithdrawal; 
+    
+    function updateAccountPlaceholder() {
+        const method = document.getElementById('withdrawalMethod').value;
+        const input = document.getElementById('withdrawalAccount');
+        
+        if (method === 'Bkash' || method === 'Nagad') {
+            input.placeholder = `${method} মোবাইল নাম্বার দিন (যেমন: 01xxxxxxxxx)`;
+        } else if (method === 'Binance') {
+            input.placeholder = 'আপনার Binance Pay ID বা Email দিন';
+        }
+    }
+    window.updateAccountPlaceholder = updateAccountPlaceholder;
+
+
+    // --- Gemini API Utilities ---
+
+    // Utility function for exponential backoff (for robust API calls)
+    async function callGeminiApi(payload, maxRetries = 5) {
+        let delay = 1000; // 1 second
+        let lastError = null;
+
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                const response = await fetch(GEMINI_API_URL + `?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    // Throw an error to trigger retry if non-200 status
+                    const errorBody = await response.text();
+                    throw new Error(`API returned status ${response.status}: ${errorBody}`);
+                }
+            } catch (error) {
+                lastError = error;
+                // Only retry if it's not the last attempt
+                if (i < maxRetries - 1) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+        }
+        throw new Error(`Gemini API call failed after ${maxRetries} attempts. Last error: ${lastError.message}`);
+    }
+
+    // --- Simulation Fallback for Gemini ---
+    function simulateGeminiResponse() {
+        const platform = document.getElementById('sharePlatform').value;
+        const link = document.getElementById('referral-link-input').value;
+        const btn = document.getElementById('generate-referral-btn');
+        const loadingDiv = document.getElementById('loading-gemini');
+        const textarea = document.getElementById('generated-message');
+        const copyBtn = document.getElementById('copy-generated-btn');
+        
+        // Simulating the AI generation time
+        setTimeout(() => {
+            let message = '';
+            if (platform === 'telegram') {
+                message = `💰🎉 টেলিগ্রামে ইনকাম করার দারুণ সুযোগ! 
+প্রতিদিন শুধু বিজ্ঞাপন দেখে আয় করুন। কোনো ইনভেস্টমেন্ট নেই! 
+🎁 এখনই জয়েন করলে পাচ্ছেন ৳${REF_REWARD.toFixed(2)} রেফারেল বোনাস। 
+৳${MIN_WITHDRAWAL.toFixed(2)} হলেই Bkash/Nagad এ উইথড্র করতে পারবেন। 
+সময় নষ্ট না করে শুরু করুন: 
+
+রেফারেল লিংক: ${link}
+
+#TelegramEarning #OnlineIncomeBD #AdsWatch #EasyMoney`;
+            } else if (platform === 'facebook') {
+                message = `🔥 নতুন অনলাইন ইনকাম অ্যাপ! 🔥 
+আসসালামু আলাইকুম! যারা ঘরে বসে সহজে টাকা ইনকাম করতে চান, তাদের জন্য এই অ্যাপটি সেরা। 
+কাজ খুবই সহজ: দৈনিক কিছু বিজ্ঞাপন দেখবেন, আর আপনার ব্যালেন্সে টাকা জমা হবে। 
+✅ কোনো প্রকার ঝুঁকি নেই। 
+✅ রেফার করলে প্রতি রেফারে ৳${REF_REWARD.toFixed(2)} বোনাস। 
+✅ ন্যূনতম ৳${MIN_WITHDRAWAL.toFixed(2)} হলেই উত্তোলন করা যায়। 
+
+দেরি না করে এখনি অ্যাপটি ইনস্টল করে ইনকাম শুরু করুন: 
+রেফারেল লিংক: ${link} 
+এই সুযোগ হাতছাড়া করবেন না! #অনলাইন_ইনকাম #টাকা_ইনকাম #ফেসবুক #বাংলাদেশ`;
+            } else { // whatsapp
+                message = `দোস্ত, একটা সেই অ্যাপ পেয়েছি! শুধু অ্যাড দেখলে টাকা দেয়, কোনো কাজ নেই। 
+প্রতি রেফারে ৳${REF_REWARD.toFixed(2)} বোনাস! ৳${MIN_WITHDRAWAL.toFixed(2)} হলেই উইথড্র করতে পারবি। 
+তুইও শুরু কর: ${link}`;
+            }
+
+            textarea.value = message;
+            copyBtn.classList.remove('hidden');
+            loadingDiv.classList.add('hidden');
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons text-sm">auto_fix_high</span><span>মেসেজ তৈরি করুন</span>';
+            showModal("মেসেজ তৈরি সফল!", "এআই আপনার জন্য একটি সুন্দর মেসেজ তৈরি করেছে। (সিমুলেশন মোড)", false, false);
+
+        }, 2000); // 2 second delay for simulation
+
+        // Show initial message
+        showModal("সিমুলেশন মোড", "Gemini API কী অনুপস্থিত। ২ সেকেন্ডের মধ্যে একটি ডামি মেসেজ তৈরি করা হবে।", false, false);
+
+    }
+
+
+    // --- Gemini API Call Simulation/Implementation ---
+    async function generateReferralStrategy() {
+        if (!userData) {
+            await showModal("ত্রুটি", "ব্যবহারকারীর ডেটা লোড হয়নি। আবার চেষ্টা করুন।", false, false);
+            return;
+        }
+        
+        // !!! IMPORTANT: The GEMINI_API_KEY must be set for real usage.
+        if (GEMINI_API_KEY === "") {
+            console.warn("GEMINI_API_KEY is missing. Using simulation.");
+            simulateGeminiResponse();
+            return;
+        }
+
+        const btn = document.getElementById('generate-referral-btn');
+        const loadingDiv = document.getElementById('loading-gemini');
+        const textarea = document.getElementById('generated-message');
+        const copyBtn = document.getElementById('copy-generated-btn');
+        const platform = document.getElementById('sharePlatform').value;
+        const link = document.getElementById('referral-link-input').value;
+
+        // 1. Validate Link
+        if (!link || link === 'Loading...') {
+             await showModal("ত্রুটি", "রেফারেল লিংক এখনও তৈরি হয়নি। প্রোফাইল পেজে ইউজার আইডি দেখুন।", false, false);
+             return;
+        }
+
+        // 2. State Management (UI Feedback)
+        btn.disabled = true;
+        btn.textContent = 'মেসেজ তৈরি হচ্ছে...';
+        loadingDiv.classList.remove('hidden');
+        textarea.value = '';
+        copyBtn.classList.add('hidden');
+
+        // 3. Construct the System Prompt
+        const referralBonus = REF_REWARD.toFixed(2);
+        const minWithdrawal = MIN_WITHDRAWAL.toFixed(2);
+        
+        let context = '';
+        if (platform === 'telegram') {
+            context = 'টেলিগ্রাম গ্রুপ বা চ্যানেলের জন্য একটি আকর্ষণীয়, সংক্ষিপ্ত ও ইমোজি সহ পোস্ট তৈরি করুন যা মানুষকে অ্যাপটি ইনস্টল করতে আগ্রহী করবে। এটিতে অবশ্যই হ্যাশট্যাগ (#) ব্যবহার করতে হবে।';
+        } else if (platform === 'facebook') {
+            context = 'ফেসবুক পোস্ট/স্ট্যাটাসের জন্য একটি বিস্তারিত, বন্ধুত্বপূর্ণ এবং বিশ্বাসযোগ্য মেসেজ তৈরি করুন। এখানে কিভাবে আয় করা যায় তার সুবিধাগুলো তুলে ধরুন।';
+        } else if (platform === 'whatsapp') {
+            context = 'হোয়াটসঅ্যাপ ব্যক্তিগত চ্যাটের জন্য একটি অনানুষ্ঠানিক, সংক্ষিপ্ত এবং সরাসরি মেসেজ তৈরি করুন যা একজন বন্ধুকে অ্যাপটি ব্যবহার করার জন্য উৎসাহিত করবে।';
+        }
+        
+        const systemPrompt = `আপনি একজন পেশাদার মার্কেটিং কপিরাইটার। আপনাকে অবশ্যই আকর্ষণীয়, বিশ্বাসযোগ্য এবং বাংলায় একটি রেফারেল মেসেজ তৈরি করতে হবে।
+অ্যাপটির প্রধান বৈশিষ্ট্য: বিজ্ঞাপন দেখে টাকা ইনকাম করা যায়।
+প্রতি বিজ্ঞাপনে আয়: ৳${AD_REWARD.toFixed(2)}।
+রেফারেল বোনাস: আপনি একজন বন্ধুকে রেফার করলে ৳${referralBonus} পাবেন।
+ন্যূনতম উত্তোলন: ৳${minWithdrawal}।
+মেসেজটি নিম্নলিখিত প্ল্যাটফর্মের জন্য তৈরি করতে হবে: ${context}
+অবশ্যই মেসেজের শেষে আপনার রেফারেল লিংকটি যোগ করতে হবে: ${link}
+শুধুমাত্র তৈরি করা মেসেজটি দিন, অন্য কোনো ব্যাখ্যা বা অতিরিক্ত কথা লিখবেন না।
+`;
+        
+        const userQuery = "উপরের নির্দেশাবলী অনুসরণ করে একটি উচ্চ-মানের রেফারেল মেসেজ তৈরি করুন।";
+
+        const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+        };
+
+        try {
+            const result = await callGeminiApi(payload);
+            
+            const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (generatedText) {
+                textarea.value = generatedText;
+                copyBtn.classList.remove('hidden');
+                await showModal("মেসেজ তৈরি সফল!", "এআই আপনার জন্য একটি সুন্দর মেসেজ তৈরি করেছে। এখন কপি করে শেয়ার করুন!", false, false);
+            } else {
+                textarea.value = 'মেসেজ তৈরি করতে ব্যর্থ। দয়া করে আবার চেষ্টা করুন।';
+                await showModal("ত্রুটি", "এআই থেকে বৈধ উত্তর পাওয়া যায়নি।", false, false);
+            }
+        } catch (e) {
+            console.error("Gemini API Error:", e);
+            textarea.value = 'এআই সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। পরে আবার চেষ্টা করুন।';
+            await showModal("যোগাযোগ ত্রুটি", "এআই মেসেজ জেনারেটর কাজ করছে না।", false, false);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons text-sm">auto_fix_high</span><span>মেসেজ তৈরি করুন</span>';
+            loadingDiv.classList.add('hidden');
+        }
+    }
+    window.generateReferralStrategy = generateReferralStrategy;
+
+
+    // --- Firebase Setup and Data Listener ---
+
+    async function initializeAppAndAuth() {
+        setLogLevel('Debug');
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        try {
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            currentUserId = auth.currentUser?.uid || crypto.randomUUID();
+            userProfileRef = getProfileRef(currentUserId);
+            
+            // 1. Check for initial user data
+            const docSnap = await getDoc(userProfileRef);
+
+            if (!docSnap.exists()) {
+                console.log("Creating new user profile.");
+                const telegramUser = tg?.initDataUnsafe?.user || {};
+                
+                const newUser = {
+                    balance: 0.00,
+                    total_earnings: 0.00,
+                    ads_watched: 0,
+                    total_referrals: 0,
+                    ref_code: generateReferralCode(),
+                    created_at: new Date().toISOString(),
+                    last_ad_watch: new Date(0).toISOString(),
+                    username: telegramUser.username || null,
+                    firstName: telegramUser.first_name || null,
+                };
+                
+                await setDoc(userProfileRef, newUser);
+                console.log("New user profile created.");
+                
+            } else {
+                // Check daily reset for ads_watched on existing user
+                const lastAdWatch = new Date(docSnap.data().last_ad_watch || new Date(0));
+                const today = new Date();
+                today.setHours(0, 0, 0, 0); // Reset time to midnight for comparison
+                
+                if (lastAdWatch.getTime() < today.getTime()) {
+                    await setDoc(userProfileRef, { 
+                        ads_watched: 0, 
+                        last_ad_watch: new Date().toISOString() // Update to today's date
+                    }, { merge: true });
+                    console.log("Daily ad count reset performed.");
+                }
+            }
+            
+            // 2. Attach real-time listener
+            onSnapshot(userProfileRef, (doc) => {
+                if (doc.exists()) {
+                    userData = doc.data();
+                    renderUI();
+                } else {
+                    console.error("User document not found after sign-in.");
+                    // Re-create logic could go here, but usually, this shouldn't happen.
+                }
+                isAuthReady = true;
+                renderUI(); // Render once more after auth is fully ready
+            }, (error) => {
+                console.error("Firestore Listener error:", error);
+                isAuthReady = true;
+                renderUI();
+            });
+
+        } catch (error) {
+            console.error("Firebase Auth or Firestore Setup Error:", error);
+            document.getElementById('loading-indicator').textContent = '❌';
+            await showModal("সংযোগ ত্রুটি", "অ্যাপ্লিকেশনের ডেটা লোড করতে সমস্যা হচ্ছে। ইন্টারনেট সংযোগ পরীক্ষা করুন।", false, false);
+            isAuthReady = true;
+            renderUI();
+        }
+    }
+    
+    // Check for referral parameters in Telegram Mini App initData
+    function checkReferral() {
+        if (!tg?.initDataUnsafe?.start_param || !isAuthReady) return;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const startParam = urlParams.get('start') || tg.initDataUnsafe.start_param;
+        const referrerId = startParam.replace('ref=', ''); 
+
+        // Check if the current user is the referrer or if the referrer ID is invalid/self
+        if (referrerId === currentUserId) return; 
+
+        // If the user hasn't been successfully referred yet (only one initial referrer allowed)
+        if (!userData || userData.referred_by) return;
+
+        // Perform the referral update
+        runTransaction(db, async (transaction) => {
+            const userDocRef = userProfileRef;
+            const referrerDocRef = getReferrerRef(referrerId);
+            
+            const userSnap = await transaction.get(userDocRef);
+            const referrerSnap = await transaction.get(referrerDocRef);
+            
+            if (!userSnap.exists() || !referrerSnap.exists()) {
+                throw "Referral failed: User or Referrer not found.";
+            }
+
+            const currentUserData = userSnap.data();
+            const currentReferrerData = referrerSnap.data();
+
+            // Double check: ensure user hasn't been referred yet
+            if (currentUserData.referred_by) {
+                return; // Already referred, do nothing
+            }
+
+            // 1. Update Current User
+            transaction.update(userDocRef, {
+                referred_by: referrerId,
+                balance: (currentUserData.balance || 0) + REF_REWARD,
+                total_earnings: (currentUserData.total_earnings || 0) + REF_REWARD,
+                referral_join_date: new Date().toISOString()
+            });
+
+            // 2. Update Referrer
+            transaction.update(referrerDocRef, {
+                total_referrals: (currentReferrerData.total_referrals || 0) + 1,
+                // Referrer does not get a direct balance boost for this simple model, 
+                // but the referral count is tracked.
+            });
+            
+            showModal("রেফারেল বোনাস!", `আপনি ৳${REF_REWARD.toFixed(2)} জয়েনিং বোনাস পেয়েছেন কারণ আপনি ${referrerId} এর মাধ্যমে অ্যাপে যোগ দিয়েছেন।`, false, false);
+
+        }).catch((e) => {
+            console.error("Referral transaction failed:", e);
+        });
+    }
+
+    // Call initialization on window load
+    window.onload = function () {
+        initializeAppAndAuth();
+        
+        // Wait briefly for auth/data setup, then check referral
+        setTimeout(checkReferral, 5000); 
+    };
+
+</script>
+</body>
+</html>
